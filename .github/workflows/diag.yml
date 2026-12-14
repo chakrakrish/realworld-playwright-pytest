@@ -9,4 +9,6 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt && playwright install --with-deps chromium
-      - run: pytest tests/diag -s -p no:cacheprovider -o addopts="" --browser chromium
+      - run: pytest tests/api -k a05 -p no:cacheprovider -o addopts="" -rA || true
+      - run: pytest tests/api -p no:cacheprovider -o addopts="" -rA || true
+      - run: pytest tests/api -p no:randomly -p no:cacheprovider -o addopts="" -rA -k "a04 or a05"
