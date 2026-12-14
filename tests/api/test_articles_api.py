@@ -52,11 +52,13 @@ def test_api_a04_author_can_update_article(api, user, article):
 def test_api_a05_other_user_cannot_update_or_delete(api, user, article):
     other = api.register_and_login(new_user(settings.password))
     # 401/403 on a shared backend; 404 on the hosted demo, where accounts cannot see each other's data
-    assert api.update_article(other.token, article, body="Hijacked").status in (401, 403, 404)
-    assert api.delete_article(other.token, article).status in (401, 403, 404)
+    upd = api.update_article(other.token, article, body="Hijacked")
+    assert upd.status in (401, 403, 404), f"update by another user: {upd.status} {upd.text()}"
+    dele = api.delete_article(other.token, article)
+    assert dele.status in (401, 403, 404), f"delete by another user: {dele.status} {dele.text()}"
     # Whatever the status, the author's article must still be there and unchanged
     resp = api.get_article(article, user.token)
-    assert resp.ok, resp.text()
+    assert resp.ok, f"author read after: {resp.status} {resp.text()} (update {upd.status}, delete {dele.status})"
     assert resp.json()["article"]["body"] != "Hijacked"
 
 

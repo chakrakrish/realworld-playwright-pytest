@@ -23,7 +23,9 @@ def test_ui_a01_publish_article_and_check_api(signed_in_page: Page, api, ui_user
         expect(art.tag(tag)).to_be_visible()
 
     slug = signed_in_page.url.rstrip("/").split("/")[-1]
-    stored = api.get_article(slug, ui_user.token).json()["article"]
+    got = api.get_article(slug, ui_user.token)
+    assert got.ok, f"read via API: {got.status} {got.text()} (page url {signed_in_page.url})"
+    stored = got.json()["article"]
     assert (stored["title"], stored["body"]) == (a.title, a.body)
     api.delete_article(ui_user.token, slug)
 
@@ -31,7 +33,9 @@ def test_ui_a01_publish_article_and_check_api(signed_in_page: Page, api, ui_user
 def test_ui_a02_article_created_by_api_renders(signed_in_page: Page, api, ui_user):
     """Seed through the API, check rendering in the UI: fast setup, focused assertion."""
     a = new_article()
-    slug = api.create_article(ui_user.token, a).json()["article"]["slug"]
+    created = api.create_article(ui_user.token, a)
+    assert created.ok, f"create via API: {created.status} {created.text()}"
+    slug = created.json()["article"]["slug"]
     signed_in_page.goto(f"/article/{slug}")
     art = ArticlePage(signed_in_page)
     expect(art.title).to_have_text(a.title)
@@ -40,7 +44,9 @@ def test_ui_a02_article_created_by_api_renders(signed_in_page: Page, api, ui_use
 
 
 def test_ui_c01_comment_on_article(signed_in_page: Page, api, ui_user):
-    slug = api.create_article(ui_user.token, new_article()).json()["article"]["slug"]
+    created = api.create_article(ui_user.token, new_article())
+    assert created.ok, f"create via API: {created.status} {created.text()}"
+    slug = created.json()["article"]["slug"]
     signed_in_page.goto(f"/article/{slug}")
     art = ArticlePage(signed_in_page)
     art.post_comment("Looks good from automation")
@@ -49,7 +55,9 @@ def test_ui_c01_comment_on_article(signed_in_page: Page, api, ui_user):
 
 
 def test_ui_a03_author_can_delete_article(signed_in_page: Page, api, ui_user):
-    slug = api.create_article(ui_user.token, new_article()).json()["article"]["slug"]
+    created = api.create_article(ui_user.token, new_article())
+    assert created.ok, f"create via API: {created.status} {created.text()}"
+    slug = created.json()["article"]["slug"]
     signed_in_page.goto(f"/article/{slug}")
     ArticlePage(signed_in_page).delete()
     expect(signed_in_page).not_to_have_url(re.compile(rf"/article/{re.escape(slug)}$"))
