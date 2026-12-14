@@ -15,6 +15,7 @@ def article(api: ConduitApi, user):
     resp = api.create_article(user.token, a)
     assert resp.status in (200, 201), resp.text()
     slug = resp.json()["article"]["slug"]
+    api.wait_until_readable(slug, user.token)
     yield slug
     api.delete_article(user.token, slug)  # cleanup; a 404 here means the test already deleted it
 

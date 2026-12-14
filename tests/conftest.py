@@ -49,13 +49,18 @@ def ui_storage_state(browser: Browser, ui_user: User, tmp_path_factory: pytest.T
     LoginPage(page).open().sign_in(ui_user.email, ui_user.password)
     expect(page.get_by_role("navigation").get_by_role("link", name=ui_user.username)).to_be_visible()
     path = tmp_path_factory.mktemp("auth") / "state.json"
-    ctx.storage_state(path=path)
+    state = ctx.storage_state(path=path)
     ctx.close()
+    # Signing in rotates the user's token, so API setup must use the token the browser now holds
+    tokens = [i["value"] for o in state["origins"] for i in o["localStorage"] if i["name"] == "jwtToken"]
+    assert tokens, "no jwtToken in localStorage after sign-in"
+    ui_user.token = tokens[0]
     return path
 
 
 @pytest.fixture
 def signed_in_page(browser: Browser, ui_storage_state: Path) -> Iterator[Page]:
+    """A page in a context that starts signed in as ui_user. Depend on this before using ui_user.token."""
     ctx: BrowserContext = browser.new_context(base_url=settings.ui_url, storage_state=ui_storage_state)
     page = ctx.new_page()
     yield page

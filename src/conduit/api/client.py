@@ -122,6 +122,18 @@ class ConduitApi:
     def get_article(self, slug: str, token: str | None = None) -> ApiResponse:
         return self._r.get(self._url(f"articles/{slug}"), headers=self._auth(token))
 
+    def wait_until_readable(self, slug: str, token: str, timeout_s: float = 10.0) -> None:
+        """The hosted demo can lag between a write and the next read; wait until the author can read it."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            resp = self.get_article(slug, token)
+            if resp.ok:
+                return
+            if time.monotonic() > deadline:
+                detail = f"{resp.status} {resp.text()}"
+                raise AssertionError(f"article {slug} not readable after {timeout_s}s: {detail}")
+            time.sleep(0.5)
+
     def update_article(self, token: str, slug: str, **fields) -> ApiResponse:
         return self._r.put(self._url(f"articles/{slug}"), headers=self._auth(token), data={"article": fields})
 
