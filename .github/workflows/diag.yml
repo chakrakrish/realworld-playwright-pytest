@@ -1,0 +1,12 @@
+name: diag
+on: push
+jobs:
+  diag:
+    if: github.ref == 'refs/heads/diag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt && playwright install --with-deps chromium
+      - run: pytest tests/diag -s -p no:cacheprovider -o addopts="" --browser chromium
