@@ -14,7 +14,7 @@ It tests the public hosted demo: the web app at `demo.realworld.show` and its RE
 - **Page Object Model with stable locators.** Roles, placeholders and visible text, never CSS paths.
 - **Cross-layer assertions.** Publish in the UI, then confirm through the API that the backend stored exactly what was typed.
 - **Traceability.** Each test name carries a case ID from [docs/test-cases.md](docs/test-cases.md).
-- **CI on every push and daily.** GitHub Actions lints, runs API and UI suites in parallel, and keeps HTML and Allure results, screenshots and traces for failures.
+- **CI on every push and daily.** GitHub Actions lints, runs the API and UI suites one after the other (the public demo rate-limits), and keeps HTML and Allure results, screenshots and traces for failures.
 
 ## Layout
 
@@ -40,7 +40,7 @@ playwright install chromium
 
 pytest                    # everything
 pytest -m smoke           # fast checks
-pytest -m api -n 4        # API only, 4 workers
+pytest -m api             # API only
 pytest -m ui --headed     # watch the browser
 ```
 

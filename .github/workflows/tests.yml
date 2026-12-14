@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 1 # one suite at a time: the public demo rate-limits by IP
       matrix:
         suite: [api, ui]
     steps:
@@ -40,7 +41,7 @@ jobs:
         if: matrix.suite == 'ui'
         run: playwright install --with-deps chromium
       - name: Run ${{ matrix.suite }} tests
-        run: pytest -m ${{ matrix.suite }} -n 4
+        run: pytest -m ${{ matrix.suite }}
       - name: Upload report and traces
         if: always()
         uses: actions/upload-artifact@v7

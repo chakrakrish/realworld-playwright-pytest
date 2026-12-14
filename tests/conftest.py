@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import APIRequestContext, Browser, BrowserContext, Page, Playwright, expect
+from playwright.sync_api import Browser, BrowserContext, Page, Playwright, expect
 
 from conduit.api import ConduitApi
 from conduit.data import User, new_user
@@ -26,15 +26,8 @@ def browser_context_args(browser_context_args: dict) -> dict:
 
 
 @pytest.fixture(scope="session")
-def api_request(playwright: Playwright) -> Iterator[APIRequestContext]:
-    ctx = playwright.request.new_context(extra_http_headers={"Content-Type": "application/json"})
-    yield ctx
-    ctx.dispose()
-
-
-@pytest.fixture(scope="session")
-def api(api_request: APIRequestContext) -> ConduitApi:
-    return ConduitApi(api_request, settings.api_url)
+def api(playwright: Playwright) -> ConduitApi:
+    return ConduitApi(playwright, settings.api_url)
 
 
 @pytest.fixture
